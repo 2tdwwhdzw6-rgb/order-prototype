@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kerminal - 充值中心</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #0a0a0a;
+    color: #e8e8e8;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* Navigation */
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    height: 64px;
+    background: rgba(10,10,10,0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+  }
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .nav-logo-icon {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: #fff; font-weight: bold;
+  }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a {
+    color: #a0a0a0;
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover, .nav-links a.active { color: #fff; }
+  .nav-user {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 14px; color: #a0a0a0;
+  }
+  .nav-user-avatar {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 12px; font-weight: 600;
+  }
+
+  /* Main Content */
+  .main { padding-top: 64px; }
+  .hero {
+    text-align: center;
+    padding: 80px 48px 60px;
+    background: radial-gradient(ellipse at center top, rgba(34,197,94,0.08) 0%, transparent 60%);
+  }
+  .hero h1 {
+    font-size: 42px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+  }
+  .hero p {
+    font-size: 16px;
+    color: #888;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* Package Section */
+  .packages {
+    padding: 0 48px 80px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .section-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #666;
+    margin-bottom: 32px;
+    text-align: center;
+  }
+
+  .package-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-bottom: 40px;
+  }
+
+  .package-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 32px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+  .package-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: transparent;
+    transition: background 0.3s;
+  }
+  .package-card:hover {
+    background: rgba(255,255,255,0.05);
+    border-color: rgba(255,255,255,0.15);
+    transform: translateY(-4px);
+  }
+  .package-card.selected {
+    background: rgba(34,197,94,0.06);
+    border-color: rgba(34,197,94,0.4);
+  }
+  .package-card.selected::before {
+    background: linear-gradient(90deg, #22c55e, #16a34a);
+  }
+
+  .package-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  .badge-basic { background: rgba(148,163,184,0.15); color: #94a3b8; }
+  .badge-pro { background: rgba(59,130,246,0.15); color: #60a5fa; }
+  .badge-max { background: rgba(34,197,94,0.15); color: #4ade80; }
+
+  .package-name {
+    font-size: 20px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .package-desc {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 20px;
+  }
+
+  .package-koin {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .koin-number {
+    font-size: 36px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -1px;
+  }
+  .koin-unit {
+    font-size: 14px;
+    color: #888;
+  }
+  .koin-bonus {
+    font-size: 13px;
+    color: #4ade80;
+    margin-bottom: 20px;
+  }
+
+  .package-price {
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .package-price-unit {
+    font-size: 14px;
+    color: #888;
+  }
+
+  .package-btn {
+    width: 100%;
+    padding: 12px;
+    margin-top: 20px;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    background: transparent;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .package-card.selected .package-btn {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    border-color: transparent;
+    color: #fff;
+  }
+  .package-btn:hover {
+    background: rgba(255,255,255,0.08);
+  }
+  .package-card.selected .package-btn:hover {
+    background: linear-gradient(135deg, #16a34a, #15803d);
+  }
+
+  /* Custom Recharge */
+  .custom-recharge {
+    background: rgba(255,255,255,0.02);
+    border: 1px dashed rgba(255,255,255,0.12);
+    border-radius: 16px;
+    padding: 40px;
+    text-align: center;
+  }
+  .custom-recharge h3 {
+    font-size: 18px;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .custom-recharge p {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 24px;
+  }
+  .custom-input-group {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    max-width: 400px;
+    margin: 0 auto 20px;
+  }
+  .custom-input-wrapper {
+    position: relative;
+    flex: 1;
+  }
+  .custom-input {
+    width: 100%;
+    padding: 14px 16px 14px 40px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    color: #fff;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .custom-input:focus {
+    border-color: rgba(34,197,94,0.5);
+  }
+  .custom-input-prefix {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #666;
+    font-size: 16px;
+  }
+  .custom-rate {
+    font-size: 13px;
+    color: #666;
+    white-space: nowrap;
+  }
+  .custom-result {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 20px;
+  }
+  .custom-result span {
+    color: #4ade80;
+    font-weight: 600;
+  }
+  .custom-btn {
+    padding: 12px 48px;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .custom-btn:hover {
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    transform: translateY(-1px);
+  }
+  .custom-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Balance Display */
+  .balance-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px;
+    margin: 0 48px 40px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 14px;
+    color: #888;
+  }
+  .balance-bar strong {
+    color: #fff;
+    font-size: 18px;
+  }
+
+  /* Modal Overlay */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .modal-overlay.active {
+    display: flex;
+    opacity: 1;
+  }
+
+  /* Order Confirm Modal */
+  .modal {
+    background: #141414;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    width: 480px;
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: scale(0.95) translateY(20px);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+  }
+  .modal-overlay.active .modal {
+    transform: scale(1) translateY(0);
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 28px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .modal-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .modal-close {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    border: none;
+    background: rgba(255,255,255,0.05);
+    color: #888;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+  }
+  .modal-body {
+    padding: 24px 28px;
+  }
+  .modal-footer {
+    padding: 20px 28px 28px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  /* Order Detail */
+  .order-section {
+    margin-bottom: 20px;
+  }
+  .order-section-title {
+    font-size: 12px;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+  .order-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    font-size: 14px;
+  }
+  .order-item-key { color: #888; }
+  .order-item-value { color: #fff; font-weight: 500; }
+  .order-divider {
+    height: 1px;
+    background: rgba(255,255,255,0.06);
+    margin: 16px 0;
+  }
+  .order-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+  }
+  .order-total-label {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .order-total-price {
+    font-size: 28px;
+    font-weight: 700;
+    color: #4ade80;
+  }
+
+  .koin-highlight {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: rgba(34,197,94,0.1);
+    border-radius: 6px;
+    font-size: 13px;
+    color: #4ade80;
+    font-weight: 500;
+  }
+
+  /* Payment Methods */
+  .pay-methods {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .pay-method {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    background: rgba(255,255,255,0.03);
+    border: 2px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .pay-method:hover {
+    border-color: rgba(255,255,255,0.2);
+  }
+  .pay-method.selected {
+    border-color: #22c55e;
+    background: rgba(34,197,94,0.06);
+  }
+  .pay-method-icon {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .icon-alipay { background: #1677ff; color: #fff; }
+  .icon-wechat { background: #07c160; color: #fff; }
+  .pay-method-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: #fff;
+  }
+
+  /* Agreement */
+  .agreement {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 20px;
+    font-size: 13px;
+    color: #666;
+  }
+  .agreement input[type="checkbox"] {
+    width: 16px; height: 16px;
+    accent-color: #22c55e;
+    margin-top: 2px;
+    cursor: pointer;
+  }
+  .agreement a {
+    color: #4ade80;
+    text-decoration: none;
+  }
+  .agreement a:hover { text-decoration: underline; }
+
+  /* Countdown */
+  .countdown {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px;
+    margin: 0 28px;
+    background: rgba(234,179,8,0.08);
+    border-radius: 8px;
+    font-size: 13px;
+    color: #eab308;
+  }
+  .countdown-number {
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
+    background: rgba(234,179,8,0.15);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  /* Action Buttons */
+  .btn-group {
+    display: flex;
+    gap: 12px;
+  }
+  .btn {
+    flex: 1;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    text-align: center;
+  }
+  .btn-secondary {
+    background: rgba(255,255,255,0.05);
+    color: #888;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .btn-secondary:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    transform: translateY(-1px);
+  }
+  .btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Payment QR Modal */
+  .qr-section {
+    text-align: center;
+    padding: 20px 0;
+  }
+  .qr-code {
+    width: 200px; height: 200px;
+    margin: 0 auto 20px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 12px;
+    position: relative;
+  }
+  .qr-placeholder {
+    width: 100%; height: 100%;
+    background: repeating-linear-gradient(
+      0deg, #000, #000 4px, transparent 4px, transparent 8px
+    ),
+    repeating-linear-gradient(
+      90deg, #000, #000 4px, transparent 4px, transparent 8px
+    );
+    background-blend-mode: multiply;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    color: #333;
+    font-size: 12px;
+  }
+  .qr-channel-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 20px;
+    font-size: 13px;
+    color: #888;
+  }
+  .qr-amount {
+    font-size: 32px;
+    font-weight: 700;
+    color: #fff;
+    margin: 16px 0 4px;
+  }
+  .qr-amount-label {
+    font-size: 13px;
+    color: #666;
+  }
+  .qr-tips {
+    margin-top: 20px;
+    padding: 12px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 8px;
+    font-size: 13px;
+    color: #666;
+    line-height: 1.8;
+  }
+  .qr-tips strong { color: #888; }
+
+  /* Success Modal */
+  .success-icon {
+    width: 64px; height: 64px;
+    margin: 20px auto;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px;
+    color: #fff;
+    animation: scaleIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @keyframes scaleIn {
+    0% { transform: scale(0); opacity: 0; }
+    80% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .success-title {
+    font-size: 22px;
+    font-weight: 600;
+    color: #fff;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .success-desc {
+    font-size: 14px;
+    color: #888;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .success-detail {
+    background: rgba(255,255,255,0.03);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+  .success-detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    font-size: 14px;
+  }
+  .success-detail-label { color: #666; }
+  .success-detail-value { color: #fff; font-weight: 500; }
+  .success-detail-value.highlight { color: #4ade80; }
+
+  /* Loading */
+  .loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+  }
+  .loading-overlay.active { display: flex; }
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid rgba(255,255,255,0.1);
+    border-top-color: #22c55e;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    padding: 12px 24px;
+    background: #1a1a1a;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    color: #fff;
+    font-size: 14px;
+    z-index: 3000;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .toast.error {
+    border-color: rgba(239,68,68,0.3);
+    background: rgba(239,68,68,0.1);
+    color: #f87171;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-in {
+    animation: fadeUp 0.5s ease forwards;
+  }
+  .delay-1 { animation-delay: 0.1s; opacity: 0; }
+  .delay-2 { animation-delay: 0.2s; opacity: 0; }
+  .delay-3 { animation-delay: 0.3s; opacity: 0; }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav">
+  <div class="nav-logo">
+    <div class="nav-logo-icon">K</div>
+    <span>Kerminal</span>
+  </div>
+  <div class="nav-links">
+    <a href="#">首页</a>
+    <a href="#">功能</a>
+    <a href="#">文档</a>
+    <a href="#" class="active">定价</a>
+    <a href="#">下载</a>
+  </div>
+  <div class="nav-user">
+    <span>user@example.com</span>
+    <div class="nav-user-avatar">U</div>
+  </div>
+</nav>
+
+<!-- Main -->
+<main class="main">
+  <section class="hero">
+    <h1>Koin 充值中心</h1>
+    <p>Koin 是 Kerminal 平台内的使用积分，用于衡量 AI 大模型在算子任务执行过程中的资源消耗量。</p>
+  </section>
+
+  <div class="balance-bar">
+    <span>当前账户余额</span>
+    <strong id="userBalance">1,250 Koin</strong>
+  </div>
+
+  <section class="packages">
+    <div class="section-title">固定充值包</div>
+    <div class="package-grid">
+      <!-- Basic -->
+      <div class="package-card animate-in delay-1" data-package="basic" data-name="Koin 基础包" data-koin="500" data-bonus="0" data-price="49" onclick="selectPackage(this)">
+        <div class="package-badge badge-basic">基础包</div>
+        <div class="package-name">Koin 基础包</div>
+        <div class="package-desc">适合轻度使用用户</div>
+        <div class="package-koin">
+          <span class="koin-number">500</span>
+          <span class="koin-unit">Koin</span>
+        </div>
+        <div class="package-price">
+          <span class="package-price-unit">¥</span>49
+        </div>
+        <button class="package-btn">立即充值</button>
+      </div>
+
+      <!-- Pro -->
+      <div class="package-card animate-in delay-2" data-package="pro" data-name="Koin 进阶包" data-koin="1000" data-bonus="100" data-price="99" onclick="selectPackage(this)">
+        <div class="package-badge badge-pro">进阶包</div>
+        <div class="package-name">Koin 进阶包</div>
+        <div class="package-desc">适合日常高频使用</div>
+        <div class="package-koin">
+          <span class="koin-number">1,100</span>
+          <span class="koin-unit">Koin</span>
+        </div>
+        <div class="koin-bonus">+ 赠送 100 Koin（10%）</div>
+        <div class="package-price">
+          <span class="package-price-unit">¥</span>99
+        </div>
+        <button class="package-btn">立即充值</button>
+      </div>
+
+      <!-- Max -->
+      <div class="package-card animate-in delay-3" data-package="max" data-name="Koin 畅享包" data-koin="3000" data-bonus="600" data-price="299" onclick="selectPackage(this)">
+        <div class="package-badge badge-max">畅享包</div>
+        <div class="package-name">Koin 畅享包</div>
+        <div class="package-desc">适合团队协作及大规模任务</div>
+        <div class="package-koin">
+          <span class="koin-number">3,600</span>
+          <span class="koin-unit">Koin</span>
+        </div>
+        <div class="koin-bonus">+ 赠送 600 Koin（20%）</div>
+        <div class="package-price">
+          <span class="package-price-unit">¥</span>299
+        </div>
+        <button class="package-btn">立即充值</button>
+      </div>
+    </div>
+
+    <div class="section-title">自由充值</div>
+    <div class="custom-recharge animate-in">
+      <h3>自定义充值金额</h3>
+      <p>输入任意金额，按 0.1 元 / Koin 进行兑换，无最低门槛</p>
+      <div class="custom-input-group">
+        <div class="custom-input-wrapper">
+          <span class="custom-input-prefix">¥</span>
+          <input type="number" class="custom-input" id="customAmount" placeholder="输入金额" min="1" max="10000" oninput="updateCustomKoin()">
+        </div>
+        <span class="custom-rate">= 0.1元/Koin</span>
+      </div>
+      <div class="custom-result" id="customResult" style="display:none;">
+        预计到账 <span id="customKoin">0</span> Koin
+      </div>
+      <button class="custom-btn" id="customBtn" onclick="openCustomOrder()" disabled>立即充值</button>
+    </div>
+  </section>
+</main>
+
+<!-- Order Confirm Modal -->
+<div class="modal-overlay" id="orderModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">确认订单</div>
+      <button class="modal-close" onclick="closeModal('orderModal')">&times;</button>
+    </div>
+    <div class="countdown" id="countdown">
+      <span>订单将在</span>
+      <span class="countdown-number" id="countdownTime">30:00</span>
+      <span>后过期</span>
+    </div>
+    <div class="modal-body">
+      <div class="order-section">
+        <div class="order-section-title">充值信息</div>
+        <div class="order-item">
+          <span class="order-item-key">充值包</span>
+          <span class="order-item-value" id="orderPackageName">Koin 进阶包</span>
+        </div>
+        <div class="order-item">
+          <span class="order-item-key">基础额度</span>
+          <span class="order-item-value" id="orderBaseKoin">1,000 Koin</span>
+        </div>
+        <div class="order-item" id="orderBonusRow">
+          <span class="order-item-key">赠送额度</span>
+          <span class="order-item-value"><span class="koin-highlight" id="orderBonusKoin">+100 Koin</span></span>
+        </div>
+        <div class="order-item">
+          <span class="order-item-key">实际到账</span>
+          <span class="order-item-value" style="font-size:18px;font-weight:700;color:#4ade80;" id="orderTotalKoin">1,100 Koin</span>
+        </div>
+      </div>
+      <div class="order-divider"></div>
+      <div class="order-section">
+        <div class="order-section-title">支付信息</div>
+        <div class="order-item">
+          <span class="order-item-key">订单编号</span>
+          <span class="order-item-value" id="orderId">ORD-20260528-0001</span>
+        </div>
+        <div class="order-item">
+          <span class="order-item-key">原价</span>
+          <span class="order-item-value" id="orderOriginalPrice">¥99.00</span>
+        </div>
+        <div class="order-item" id="orderDiscountRow">
+          <span class="order-item-key">优惠</span>
+          <span class="order-item-value" style="color:#4ade80;" id="orderDiscount">-¥0.00</span>
+        </div>
+        <div class="order-total">
+          <span class="order-total-label">应付金额</span>
+          <span class="order-total-price" id="orderPayable">¥99.00</span>
+        </div>
+      </div>
+      <div class="order-section">
+        <div class="order-section-title">支付方式</div>
+        <div class="pay-methods">
+          <div class="pay-method selected" data-channel="wechat_pay" onclick="selectPayMethod(this)">
+            <div class="pay-method-icon icon-wechat">微</div>
+            <span class="pay-method-name">微信支付</span>
+          </div>
+          <div class="pay-method" data-channel="alipay" onclick="selectPayMethod(this)">
+            <div class="pay-method-icon icon-alipay">支</div>
+            <span class="pay-method-name">支付宝</span>
+          </div>
+        </div>
+      </div>
+      <div class="agreement">
+        <input type="checkbox" id="agreementCheck" onchange="togglePayBtn()">
+        <label for="agreementCheck">我已阅读并同意 <a href="#">《Kerminal 服务条款》</a> 和 <a href="#">《充值协议》</a></label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="closeModal('orderModal')">取消订单</button>
+        <button class="btn btn-primary" id="payBtn" onclick="openPayModal()" disabled>确认支付</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Payment QR Modal -->
+<div class="modal-overlay" id="payModal">
+  <div class="modal" style="width:420px;">
+    <div class="modal-header">
+      <div class="modal-title">扫码支付</div>
+      <button class="modal-close" onclick="closeModal('payModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="qr-section">
+        <div class="qr-code">
+          <div class="qr-placeholder" id="qrPlaceholder">微信支付<br>二维码</div>
+        </div>
+        <div class="qr-channel-tag" id="qrChannelTag">
+          <span style="font-size:16px;">微</span>
+          <span>微信支付</span>
+        </div>
+        <div class="qr-amount" id="qrAmount">¥99.00</div>
+        <div class="qr-amount-label">请使用微信扫一扫完成支付</div>
+        <div class="qr-tips">
+          <strong>支付提示：</strong><br>
+          1. 请在 30 分钟内完成支付，超时订单将自动取消<br>
+          2. 支付成功后 Koin 将自动充值到账<br>
+          3. 如遇支付问题，请联系客服处理
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" style="width:100%;" onclick="closeModal('payModal'); openModal('orderModal')">返回订单</button>
+    </div>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal" style="width:420px;">
+    <div class="modal-body" style="padding-top:32px;">
+      <div class="success-icon">&#10003;</div>
+      <div class="success-title">支付成功</div>
+      <div class="success-desc">Koin 已自动充值到账，可以开始使用了</div>
+      <div class="success-detail">
+        <div class="success-detail-row">
+          <span class="success-detail-label">充值包</span>
+          <span class="success-detail-value" id="successPackage">Koin 进阶包</span>
+        </div>
+        <div class="success-detail-row">
+          <span class="success-detail-label">到账 Koin</span>
+          <span class="success-detail-value highlight" id="successKoin">+1,100 Koin</span>
+        </div>
+        <div class="success-detail-row">
+          <span class="success-detail-label">支付金额</span>
+          <span class="success-detail-value" id="successAmount">¥99.00</span>
+        </div>
+        <div class="success-detail-row">
+          <span class="success-detail-label">支付方式</span>
+          <span class="success-detail-value" id="successChannel">微信支付</span>
+        </div>
+        <div class="success-detail-row">
+          <span class="success-detail-label">订单编号</span>
+          <span class="success-detail-value" id="successOrderId">ORD-20260528-0001</span>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="closeAllModals()">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- Loading -->
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+let currentOrder = null;
+let countdownTimer = null;
+let selectedPayChannel = 'wechat_pay';
+
+function selectPackage(el) {
+  document.querySelectorAll('.package-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+
+  const data = {
+    packageId: el.dataset.package,
+    name: el.dataset.name,
+    koin: parseInt(el.dataset.koin),
+    bonus: parseInt(el.dataset.bonus),
+    price: parseFloat(el.dataset.price)
+  };
+
+  setTimeout(() => openOrderModal(data), 200);
+}
+
+function updateCustomKoin() {
+  const input = document.getElementById('customAmount');
+  const result = document.getElementById('customResult');
+  const koinEl = document.getElementById('customKoin');
+  const btn = document.getElementById('customBtn');
+  const amount = parseFloat(input.value);
+
+  if (amount && amount >= 1 && amount <= 10000) {
+    const koin = Math.floor(amount / 0.1);
+    koinEl.textContent = koin.toLocaleString();
+    result.style.display = 'block';
+    btn.disabled = false;
+  } else {
+    result.style.display = 'none';
+    btn.disabled = true;
+  }
+}
+
+function openCustomOrder() {
+  const amount = parseFloat(document.getElementById('customAmount').value);
+  if (!amount || amount < 1 || amount > 10000) return;
+
+  const koin = Math.floor(amount / 0.1);
+  openOrderModal({
+    packageId: 'custom',
+    name: '自由充值',
+    koin: koin,
+    bonus: 0,
+    price: amount,
+    isCustom: true
+  });
+}
+
+function openOrderModal(data) {
+  currentOrder = data;
+  const totalKoin = data.koin + data.bonus;
+  const orderId = 'ORD-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + String(Math.floor(Math.random()*9000)+1000);
+
+  document.getElementById('orderPackageName').textContent = data.name;
+  document.getElementById('orderBaseKoin').textContent = data.koin.toLocaleString() + ' Koin';
+  document.getElementById('orderTotalKoin').textContent = totalKoin.toLocaleString() + ' Koin';
+  document.getElementById('orderOriginalPrice').textContent = '¥' + data.price.toFixed(2);
+  document.getElementById('orderPayable').textContent = '¥' + data.price.toFixed(2);
+  document.getElementById('orderId').textContent = orderId;
+  document.getElementById('orderDiscount').textContent = '-¥0.00';
+
+  const bonusRow = document.getElementById('orderBonusRow');
+  if (data.bonus > 0) {
+    bonusRow.style.display = 'flex';
+    document.getElementById('orderBonusKoin').textContent = '+' + data.bonus.toLocaleString() + ' Koin';
+  } else {
+    bonusRow.style.display = 'none';
+  }
+
+  // Reset pay method to WeChat
+  document.querySelectorAll('.pay-method').forEach(m => m.classList.remove('selected'));
+  document.querySelector('[data-channel="wechat_pay"]').classList.add('selected');
+  selectedPayChannel = 'wechat_pay';
+
+  // Reset agreement
+  document.getElementById('agreementCheck').checked = false;
+  togglePayBtn();
+
+  openModal('orderModal');
+  startCountdown();
+}
+
+function selectPayMethod(el) {
+  document.querySelectorAll('.pay-method').forEach(m => m.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPayChannel = el.dataset.channel;
+}
+
+function togglePayBtn() {
+  document.getElementById('payBtn').disabled = !document.getElementById('agreementCheck').checked;
+}
+
+function openPayModal() {
+  closeModal('orderModal');
+
+  const qrPlaceholder = document.getElementById('qrPlaceholder');
+  const qrTag = document.getElementById('qrChannelTag');
+  const qrAmount = document.getElementById('qrAmount');
+
+  if (selectedPayChannel === 'wechat_pay') {
+    qrPlaceholder.innerHTML = '微信支付<br>二维码';
+    qrTag.innerHTML = '<span style="font-size:16px;background:#07c160;color:#fff;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;">微</span><span>微信支付</span>';
+    qrPlaceholder.nextElementSibling.nextElementSibling.nextElementSibling.textContent = '请使用微信扫一扫完成支付';
+  } else {
+    qrPlaceholder.innerHTML = '支付宝<br>二维码';
+    qrTag.innerHTML = '<span style="font-size:16px;background:#1677ff;color:#fff;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;">支</span><span>支付宝</span>';
+    qrPlaceholder.nextElementSibling.nextElementSibling.nextElementSibling.textContent = '请使用支付宝扫一扫完成支付';
+  }
+
+  qrAmount.textContent = '¥' + currentOrder.price.toFixed(2);
+  openModal('payModal');
+
+  // Simulate payment success after 3 seconds
+  setTimeout(() => {
+    showLoading();
+    setTimeout(() => {
+      hideLoading();
+      closeModal('payModal');
+      showSuccess();
+    }, 1500);
+  }, 3000);
+}
+
+function showSuccess() {
+  const totalKoin = currentOrder.koin + currentOrder.bonus;
+  document.getElementById('successPackage').textContent = currentOrder.name;
+  document.getElementById('successKoin').textContent = '+' + totalKoin.toLocaleString() + ' Koin';
+  document.getElementById('successAmount').textContent = '¥' + currentOrder.price.toFixed(2);
+  document.getElementById('successChannel').textContent = selectedPayChannel === 'wechat_pay' ? '微信支付' : '支付宝';
+  document.getElementById('successOrderId').textContent = document.getElementById('orderId').textContent;
+
+  // Update balance
+  const balanceEl = document.getElementById('userBalance');
+  const currentBalance = parseInt(balanceEl.textContent.replace(/,/g,''));
+  balanceEl.textContent = (currentBalance + totalKoin).toLocaleString() + ' Koin';
+
+  openModal('successModal');
+  showToast('Koin 充值成功！');
+}
+
+function startCountdown() {
+  clearInterval(countdownTimer);
+  let seconds = 30 * 60;
+  const el = document.getElementById('countdownTime');
+
+  countdownTimer = setInterval(() => {
+    seconds--;
+    if (seconds <= 0) {
+      clearInterval(countdownTimer);
+      closeModal('orderModal');
+      showToast('订单已过期，请重新下单', true);
+      return;
+    }
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    el.textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  }, 1000);
+
+  el.textContent = '30:00';
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+  if (!document.querySelector('.modal-overlay.active')) {
+    document.body.style.overflow = '';
+  }
+}
+
+function closeAllModals() {
+  document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+  document.body.style.overflow = '';
+}
+
+function showLoading() {
+  document.getElementById('loading').classList.add('active');
+}
+
+function hideLoading() {
+  document.getElementById('loading').classList.remove('active');
+}
+
+function showToast(msg, isError) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.toggle('error', !!isError);
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay && overlay.id !== 'payModal') {
+      closeModal(overlay.id);
+    }
+  });
+});
+
+// Keyboard shortcut
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeAllModals();
+  }
+});
+</script>
+
+</body>
+</html>
